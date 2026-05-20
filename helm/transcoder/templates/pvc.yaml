@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "transcoder.name" . }}-data
+  labels:
+    {{- include "transcoder.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- if .Values.data.storageClassName }}
+  storageClassName: {{ .Values.data.storageClassName }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.data.size }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "transcoder.name" . }}-staging
+  labels:
+    {{- include "transcoder.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- if .Values.staging.storageClassName }}
+  storageClassName: {{ .Values.staging.storageClassName }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.staging.size }}

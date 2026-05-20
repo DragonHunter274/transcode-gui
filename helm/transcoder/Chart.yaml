@@ -1,0 +1,6 @@
+apiVersion: v2
+name: transcoder
+description: H.265 transcoder web GUI
+type: application
+version: 0.1.0
+appVersion: "latest"

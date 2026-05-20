@@ -1,0 +1,57 @@
+image:
+  repository: ghcr.io/OWNER/transcoder-gui
+  tag: main
+  pullPolicy: IfNotPresent
+
+# Volume spec for the media library, mounted at /media.
+# Accepts any Kubernetes volume type inline — set readOnly: false if the transcoder
+# should write encoded files back into the same directory.
+media:
+  readOnly: false
+  volumeSpec:
+    csi:
+      driver: jellyfin-cache.csi.io
+      readOnly: false
+      volumeAttributes:
+        server: jellyfin-cache.media.svc.cluster.local
+
+# Persistent volume for the SQLite database (/data).
+data:
+  storageClassName: ""   # "" uses the cluster default
+  size: 1Gi
+
+# Staging area for encoded files (/staging).
+# Encoded files land here and stay invisible to Jellyfin until approved via the UI.
+# "Keep transcoded" moves the file into /media; "Discard" deletes it from here.
+staging:
+  storageClassName: ""
+  size: 50Gi
+
+env:
+  encodeThreads: 2
+  vmafDefault: 95
+  sampleDuration: "4sec"
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  host: transcoder.local
+  annotations: {}
+  tls: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    # Should match env.encodeThreads — keeps encoding from starving other cluster workloads.
+    cpu: 2000m
+    memory: 1Gi
+
+# On a single-node cluster you typically don't need these, but they're here if useful.
+nodeSelector: {}
+tolerations: []

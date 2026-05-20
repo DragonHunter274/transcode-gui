@@ -1,0 +1,60 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: transcoder-gui
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/OWNER/transcoder-gui
+  ref:
+    branch: main
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: transcoder
+  namespace: media
+spec:
+  interval: 10m
+  chart:
+    spec:
+      chart: helm/transcoder
+      sourceRef:
+        kind: GitRepository
+        name: transcoder-gui
+        namespace: flux-system
+  values:
+    image:
+      repository: ghcr.io/dragonhunter274/transcode-gui
+      tag: main
+
+    media:
+      readOnly: false
+      volumeSpec:
+        csi:
+          driver: jellyfin-cache.csi.io
+          readOnly: false
+          volumeAttributes:
+            server: jellyfin-cache.media.svc.cluster.local
+
+    staging:
+      size: 50Gi
+
+    env:
+      encodeThreads: 2
+      vmafDefault: 95
+      sampleDuration: "4sec"
+
+    ingress:
+      enabled: true
+      className: traefik
+      host: transcoder.example.com
+      annotations: {}
+
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 2000m
+        memory: 1Gi

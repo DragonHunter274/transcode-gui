@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./media:/media
+    environment:
+      - MEDIA_ROOT=/media
+      - DATA_DIR=/data
+      - ENCODE_THREADS=${ENCODE_THREADS:-2}
+      - VMAF_DEFAULT=${VMAF_DEFAULT:-95}
+      - SAMPLE_DURATION=${SAMPLE_DURATION:-4sec}
+    restart: unless-stopped
